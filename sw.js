@@ -1,4 +1,4 @@
-var SHELL = 'shell-v1';
+var SHELL = 'shell-v2';
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -30,7 +30,8 @@ self.addEventListener('fetch', function (e) {
       }), { headers: { 'Content-Type': 'application/json' } }));
       var file = form.get('media');
       if (file && file.size) {
-        await cache.put('shared-image', new Response(file, { headers: { 'Content-Type': file.type || 'image/jpeg' } }));
+        var key = (file.type || '').indexOf('video/') === 0 ? 'shared-video' : 'shared-image';
+        await cache.put(key, new Response(file, { headers: { 'Content-Type': file.type || 'image/jpeg' } }));
       }
       return Response.redirect('./?shared=1', 303);
     })());
